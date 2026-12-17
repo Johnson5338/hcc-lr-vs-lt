@@ -15,22 +15,28 @@
 | `肝臟移植 去識別化資料.xlsx` | 移植組（04） |
 | `影像病人臨床資料 去辨識化.xlsx` | 影像組臨床資料（09、14、17） |
 | `hcc_masks.zip` | CT 影像與腫瘤標註（10、11、15） |
+| `HCC_transplant_deidentified.xlsx` | 新版移植組，252 人（24） |
+| `Old_score_matched.xlsx` | 李醫師的舊分數與切除／移植編號對照（24） |
 
 ```text
 analysis/
   01–09   臨床資料清理與存活分析
   10–17   CT 腫瘤分割與 MVI
   20–23   醫師方法比較、模型上限、第二輪測試、效益分析
-  30–32   產生簡報
-  99      打包結果
+  24–28   修訂版：新移植資料、去重複、舊分數比較、重新分組、簡報用數字（**目前採用的結果**）
+  30–35   產生簡報（**35 是最後採用的版本**，會借用 31、32、34 的版面與函式）
+  36      打包給李醫師的 ZIP
+  99      第一版的打包程式（36 會借用它的 HTML 轉換）
   plot_style.py   共用圖表樣式
 ```
 
 程式在 Windows 11、Python 3.13 上開發，圖表與簡報使用微軟正黑體。
 
-## 目前進度：第一版分析已全部完成
+## 目前進度：修訂版已完成（2026-12-16）
 
-**總報告：[`outputs/final_report.md`](outputs/final_report.md)**。內容包括摘要、各步驟結果、對照 12-01 會議待辦，以及需要李醫師確認的事項。
+**最新總報告：`outputs/revision_report.md`**（新移植資料、去重複、依李醫師建議重新分組、和舊分數比較）。切除與移植的比較、風險分組請以這份為準。
+
+第一版總報告：[`outputs/final_report.md`](outputs/final_report.md)。內容包括摘要、各步驟結果、對照 12-01 會議待辦，以及需要李醫師確認的事項。
 
 會議中講定的順序：
 1. 先用切除組的結構化資料建立 NTR 風險模型。
@@ -52,6 +58,11 @@ analysis/
 | 模型上限測試（RSF、GB、集成、衍生特徵） | `analysis/21_model_headroom.py` | `outputs/model_headroom.md` |
 | P2 第二輪測試（跨年代校正、文獻變項、納入超出 Milan、型態不明者、重新校準） | `analysis/22_p2_more.py` | `outputs/p2_more.md` |
 | 效益曲線、兩軸分區、policy value、效用函數規則（簡報第 13–17 頁的資料版） | `analysis/23_benefit_policy.py` | `outputs/benefit_policy.md`、`outputs/figures/18–19` |
+| **修訂版 1. 新移植資料、去重複、舊分數規則** | `analysis/24_clean_v2.py` | `data_clean/lr_clean_v2.csv`、`lt_clean_v2.csv`、`outputs/cleaning_log_v2.md` |
+| **修訂版 2. NTR 模型比較、和舊分數比較** | `analysis/25_model_v2.py` | `outputs/model_v2.md`、`data_clean/risk_v2_lr.csv` |
+| **修訂版 3. 重新分組、切除 vs 移植、A／B／C 分區** | `analysis/26_groups_v2.py` | `outputs/groups_v2.md`、`outputs/figures/20–22` |
+| **修訂版 4. 總報告** | `analysis/27_revision_report.py` | `outputs/revision_report.md` |
+| **修訂版 5. 簡報用數字；用去重複資料重跑 02、03、08、09** | `analysis/28_course_numbers.py` | `outputs/course_numbers.json`、`outputs/figures/23–25`、`revised/` |
 | 影像 a. 盤點舊分割結果 | `analysis/10_seg_audit.py` | `outputs/seg_audit.md`、`outputs/figures/10–11` |
 | 影像 b. 準備訓練資料 | `analysis/11_seg_prepare.py` | `data_clean/seg512/` |
 | 影像 c. SegFormer-B2 5-fold 訓練 | `analysis/12_seg_train_cv.py` | `models/`、`data_clean/seg512/pred_segformer_fold*.npy` |
@@ -60,8 +71,11 @@ analysis/
 | 影像 f. 分割切片整理匯出 | `analysis/15_export_seg_slices.py` | `segmentation_slices/`、`segmentation_slices_<日期>.zip` |
 | 影像 g. 多尺度推論（不重新訓練，需要 GPU） | `analysis/16_seg_tta.py` | `outputs/seg_tta.md`、`data_clean/seg512/pred_segformer_tta.npy` |
 | 影像 h. MVI 第二輪、MVI 當中介標籤（需先跑 14、16） | `analysis/17_mvi_more.py` | `outputs/mvi_more.md` |
-| 課程簡報（PowerPoint，最新版） | `analysis/31_make_slides_course.py` | `HCC_LR_vs_LT_課程簡報_<日期>.pptx`：依課程要求的六個章節，影像在前、臨床在後；需先跑 15 |
+| **最後採用的完整簡報** | `analysis/35_make_slides_course_v2.py` | `HCC_LR_vs_LT_課程簡報_修訂版_<日期>.pptx`；需先跑 15、24–28 |
+| **給李醫師的 ZIP** | `analysis/36_package_doctor.py` | `HCC_給李醫師_<日期>.zip`：說明信、簡報、結果數據 Excel、報告、圖；不含病人層級資料 |
+| 第一版課程簡報 | `analysis/31_make_slides_course.py` | `HCC_LR_vs_LT_課程簡報_<日期>.pptx`：依課程要求的六個章節，影像在前、臨床在後；需先跑 15 |
 | 補充投影片（第二輪結果，16 頁） | `analysis/32_make_slides_supplement.py` | `HCC_LR_vs_LT_補充投影片_<日期>.pptx`：和課程簡報同一套版面，另存新檔，不會動到課程簡報；需先跑 16、17、22、23 |
+| 修訂版簡報（12-16） | `analysis/34_make_slides_revision.py` | `HCC_LR_vs_LT_修訂版_<日期>.pptx`；需先跑 24–27 |
 | 舊版簡報 | `analysis/30_make_slides.py` | `HCC_LR_vs_LT_期末簡報_<日期>.pptx` |
 
 ### 執行方式
@@ -82,9 +96,16 @@ python -m venv .venv
 .\.venv\Scripts\python analysis\21_model_headroom.py
 .\.venv\Scripts\python analysis\22_p2_more.py
 .\.venv\Scripts\python analysis\23_benefit_policy.py
+.\.venv\Scripts\python analysis\24_clean_v2.py
+.\.venv\Scripts\python analysis\25_model_v2.py
+.\.venv\Scripts\python analysis\26_groups_v2.py
+.\.venv\Scripts\python analysis\27_revision_report.py
+.\.venv\Scripts\python analysis\28_course_numbers.py
+.\.venv\Scripts\python analysis\35_make_slides_course_v2.py
+.\.venv\Scripts\python analysis\36_package_doctor.py
 ```
 
-結果打包：`.\.venv\Scripts\python analysis\99_package.py` 會產生可直接用瀏覽器開啟的 HTML 報告，並打包成 ZIP。
+結果打包：`36_package_doctor.py` 產生給李醫師的 ZIP。`99_package.py` 打包的是第一版結果，已不採用。
 
 補充投影片：`.\.venv\Scripts\python analysis\32_make_slides_supplement.py`。投影片上的數字會先對照 `outputs/` 的四份第二輪報告，對不上就中止；執行前請先關閉 PowerPoint 裡同名的檔案。
 
@@ -129,7 +150,7 @@ python -m venv .venv
 6. OS_code 2 視為死亡、9 視為失聯設限，兩者意義需確認。
 7. 198 位復發病人不知道是否超出 Milan，主分析排除。需確認能否補齊。
 8. 本檔沒有術前大血管侵犯與肝外轉移資訊，所以 Milan 只依大小與顆數判斷。
-9. 移植組的 OS_code 看起來是 1 = 存活，和切除組相反；移植組也沒有復發欄位。
+9. 移植組的 OS_code 是 1 = 存活、0 = 死亡，和切除組相反（2026-12-16 已確認）；移植組也沒有復發欄位。
 
 ## 影像與先前的分割模型（盤點結果）
 
