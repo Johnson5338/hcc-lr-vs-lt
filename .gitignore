@@ -1,6 +1,7 @@
-# 白名單：預設全部不上傳，只放行下面列出的檔案。
-# 原因：專案資料夾內有病人臨床資料、CT 影像、模型權重與課堂錄影，都不可以進版本庫。
-# 要新增可上傳的檔案，請在這裡明確加一行「!路徑」。
+# Allowlist: nothing is tracked unless it is listed below.
+# The working folder also holds patient-level data, CT images, model weights, reports and
+# presentation material, none of which may enter the repository.
+# To track another file, add an explicit "!path" line here.
 /*
 
 !/.gitignore
@@ -11,3 +12,7 @@
 !/analysis/
 /analysis/*
 !/analysis/*.py
+
+# Presentation and packaging helpers stay local.
+/analysis/3[0-9]_*.py
+/analysis/99_package.py

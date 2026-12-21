@@ -1,7 +1,7 @@
 """
 27_revision_report.py — 把修訂版（24–26）的結果整理成一份總報告，並和 Data-health 版本對照。
 
-數字直接讀自 outputs/cleaning_log_v2.md、model_v2.md、groups_v2.md（借用 34_make_slides_revision.py 的讀取函式），不手動抄寫；另外計算高風險組的 E-value。
+數字直接讀自 outputs/cleaning_log_v2.md、model_v2.md、groups_v2.md，不手動抄寫；另外計算高風險組的 E-value。
 Data-health 版本的數字引自它公開的報告（2026-12-15），本專案沒有重跑它的程式。
 輸出：outputs/revision_report.md
 """
@@ -9,15 +9,47 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("deck", Path(__file__).parent / "34_make_slides_revision.py")
-K = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(K)
+R = {n: (ROOT / "outputs" / f"{n}.md").read_text(encoding="utf-8") for n in ("model_v2", "groups_v2", "cleaning_log_v2")}
+
+
+# ---------------------------------------------------------------- 從報告讀數字
+def cells(report: str, start: str, key: str) -> list[str]:
+    """標題行 start 之後，第一欄等於 key 的第一個表格列。"""
+    t = R[report]
+    i = t.find(start)
+    if i < 0:
+        raise SystemExit(f"{report}.md 找不到「{start}」")
+    for ln in t[i:].splitlines():
+        c = [x.strip() for x in ln.strip().strip("|").split("|")]
+        if ln.startswith("|") and c[0] == key:
+            return c[1:]
+    raise SystemExit(f"{report}.md 的「{start}」之後找不到「{key}」")
+
+
+def diff(s: str) -> tuple[float, float, float]:
+    """「+29（+10 至 +48）」→ (29, 10, 48)"""
+    return tuple(float(x) for x in re.findall(r"[+-]?\d+(?:\.\d+)?", s)[:3])
+
+
+def sg(s: str) -> str:
+    """半形負號改成全形數學負號，排版較清楚。"""
+    return re.sub(r"-(?=\d)", "−", s)
+
+
+def cmpr(start: str, key: str) -> dict:
+    c = cells("groups_v2", start, key)
+    n0, n1 = c[0].split(" / "), c[1].split(" / ")
+    return dict(n0=n0[0], e0=n0[1], n1=n1[0], e1=n1[1], lr5=c[2], lt5=c[3], d5=sg(c[4]), lr10=c[5], lt10=c[6], d10=sg(c[7]), v5=diff(c[4]), v10=diff(c[7]))
+
+
+K = SimpleNamespace(R=R, cells=cells, cmpr=cmpr, diff=diff)   # 讀取函式放在本檔，不依賴其他程式
 G, MAIN, WIDE, SENS, Z = K.R["groups_v2"], "### 主分析", "### 不限 Milan（其餘", "### 敏感度分析", "## C. A／B／C 分區"
 
 

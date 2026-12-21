@@ -1,4 +1,4 @@
-# torch / torchvision 使用 CUDA 12.6 版（影像分割需要 NVIDIA GPU）
+# torch / torchvision: CUDA 12.6 build (tumour segmentation needs an NVIDIA GPU)
 --extra-index-url https://download.pytorch.org/whl/cu126
 lifelines==0.30.3
 matplotlib==3.11.2
@@ -12,7 +12,7 @@ scipy==1.18.1
 transformers==5.27.0
 torch==2.14.1+cu126
 torchvision==0.29.1+cu126
+# Optional: only for local reporting helpers that are not part of this repository
 markdown==3.11.4
-# 產生簡報（30–32）
 python-pptx==1.0.2
 lxml==6.2.1
