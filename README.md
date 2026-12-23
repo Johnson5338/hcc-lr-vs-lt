@@ -47,7 +47,7 @@ Design choices that matter for this problem:
 ```text
 analysis/
   01–09   cohort cleaning, descriptive analysis, first risk models, first LR-versus-LT comparison
-  10–17   CT tumour segmentation and MVI prediction
+  10–18   CT tumour segmentation and MVI prediction
   20–23   comparison with an existing clinical score, model headroom, benefit curves and treatment rules
   24–28   revised analysis on de-duplicated data (current results)
   plot_style.py   shared figure style
@@ -67,12 +67,13 @@ requirements.txt
 | `09_p3_p4_proxy.py` | Checks of proxy criteria for outcomes without a direct label (recurrence after LT, liver failure after LR) |
 | `10_seg_audit.py` | Audit of the images and of an earlier set of segmentation masks |
 | `11_seg_prepare.py` | Build the 512 × 512 training set: remove coloured annotations, pad, resize, mark uncertain regions |
-| `12_seg_train_cv.py` | Train SegFormer (MiT-B2) with patient-level 5-fold cross-validation |
+| `12_seg_train_cv.py` | Train SegFormer (MiT-B2) with patient-level 5-fold cross-validation; options for repeat runs, tumour-centred zoom and a second stage that redraws each located tumour |
 | `13_seg_eval.py` | Out-of-fold evaluation: Dice, detection rate, false positives, effect of tumour size |
 | `14_mvi_pilot.py` | Imaging features and MVI prediction; MVI as a predictor of NTR |
 | `15_export_seg_slices.py` | Export the segmented slices with overlays |
 | `16_seg_tta.py` | Multi-scale inference without retraining |
 | `17_mvi_more.py` | Further MVI experiments; how much a perfect MVI label would add to the NTR model |
+| `18_mvi_deep.py` | Predict MVI directly from the tumour window with the segmentation encoder, fine-tuned or frozen |
 | `20_doctor_vs_ai.py` | Compare the model with a clinician's score on the same held-out patients |
 | `21_model_headroom.py` | Random survival forest, gradient boosting, ensembles and derived features: how much more can be gained |
 | `22_p2_more.py` | Further tests of the NTR model: era effects, additional variables, training population, recalibration |
@@ -131,6 +132,27 @@ Training takes about 28 minutes per fold on a 6 GB laptop GPU. `12_seg_train_cv.
 finished, so an interrupted run can simply be started again. `09`, `14` and `17` read the clinical file of the
 imaging cohort, and `17` needs the outputs of `14` and `16`. `15_export_seg_slices.py` is optional and exports the
 segmented slices with overlays.
+
+Further imaging experiments, which build on the first training run:
+
+```powershell
+.\.venv\Scripts\python analysis\12_seg_train_cv.py --run 2
+.\.venv\Scripts\python analysis\12_seg_train_cv.py --run 3 --zoom
+foreach ($k in 0..4) { .\.venv\Scripts\python analysis\12_seg_train_cv.py --run 4 --refine --epochs 30 --folds $k }
+.\.venv\Scripts\python analysis\18_mvi_deep.py
+```
+
+`--run 2` repeats the training with another random seed. `--run 3 --zoom` adds tumour-centred zoom during training
+and a second prediction at 1.5 times the input size. `--run 4 --refine` trains a second stage: the mean of runs 1
+to 3 locates the tumours, and a second network redraws each of them inside an enlarged window. The windows of the
+test images come from the out-of-fold predictions, never from the annotation. This stage needs runs 1 to 3 and takes
+about 21 minutes per fold; on a 6 GB GPU it is most reliable with one fold per process, as in the loop above.
+`--dry` runs a few steps without writing files.
+
+`18_mvi_deep.py` crops a window around the tumour found by runs 1 to 3 and trains a classifier for MVI on it, with
+the same patient-level folds as the segmentation. It starts from the weights of the first run and needs the output
+of `14`. With `--frozen` it trains nothing and only exports the encoder features of each fold to
+`data_clean/mvi_deep_features.npz`; the linear classifier fitted on these features is not part of this repository.
 
 Most scripts write a Markdown report to `outputs/` and their figures to `outputs/figures/`.
 `outputs/revision_report.md`, written by `27`, summarises the current results.
