@@ -5,7 +5,7 @@
 輸出：data_clean/lr_clean.csv、outputs/cleaning_log.md
 
 這份檔案由兩個來源合併（見檔案內 Notes 工作表），兩邊的編碼不一致。
-以下每一條規則都是從資料本身推得，建模前請和李醫師確認（見 cleaning_log.md）。
+以下每一條規則都是從資料本身推得，建模前請和臨床醫師確認（見 cleaning_log.md）。
 
 來源判斷
   年齡（Agen）是整數 → 來源 Y（約 2013–2018 手術）；有小數 → 來源 X（約 2002–2012）。

@@ -1,14 +1,14 @@
 """
-23_benefit_policy.py — 補上課程簡報提出、但之前沒有用資料檢驗的四件事。
+23_benefit_policy.py — 補上研究構想提出、但之前沒有用資料檢驗的四件事。
 
-  1. 效益曲線（簡報第 14 頁、影片 14:24 的構想圖）
+  1. 效益曲線（構想圖的資料版）
        切除與移植的存活，隨惡性度（預測「如果切除」的 5 年 NTR 機率）怎麼變；兩線的差就是移植效益。
-  2. 兩個軸分開看（簡報第 13 頁的 A／B／C 區）
+  2. 兩個軸分開看（A／B／C 區）
        NTR 風險同時含腫瘤與肝功能。把「腫瘤惡性度」（只用大小、顆數、AFP 的 M0 分數）和「肝功能」（ALBI）
        分開，各自檢驗移植效益是否隨它變大。
-  3. Policy value（簡報第 17 頁）
+  3. Policy value
        如果所有人都照某個策略治療，平均存活是多少、要用掉多少個器官。
-  4. 效用函數版的規則（簡報第 16 頁進階版）
+  4. 效用函數版的規則（進階版）
        移植的存活增益超過器官成本 c 才建議移植；看 c 對應到哪一個 NTR 門檻 θ。
 
 方法
@@ -18,7 +18,7 @@
       由它算每個人在兩種治療下的存活，再相減。
   Policy value 用 g-computation（對 overlap 加權後的族群平均）；θ = 20% 另用分層加權 Kaplan–Meier 核對。
   信賴區間：兩組各自重抽樣的 bootstrap（每次重新估計權重與模型）。
-  主要時間點是 5 年（簡報的縱軸）；10 年列為次要結果。
+  主要時間點是 5 年（構想圖的縱軸）；10 年列為次要結果。
   移植組只有 45 人（敏感度分析 76 人），所有結果只能看方向。
 
 輸入：data_clean/lr_clean.csv、lt_clean.csv、p2_scores_lr.csv、p2_scores_lt.csv
@@ -256,7 +256,7 @@ def fig_benefit(r: dict) -> None:
     ax.set_xlabel("惡性度：預測「如果切除」的 5 年 NTR 機率 (%)")
     ax.set_ylabel("移植效益：5 年存活差（百分點）")
     ax.set_title("移植減切除（色帶與誤差線為 95% CI）", loc="left", fontsize=11)
-    fig.suptitle(f"效益曲線：課程簡報第 14 頁構想圖的資料版（{r['label']}；LR {r['n'][0]}、LT {r['n'][1]}）", x=0.01, ha="left",
+    fig.suptitle(f"效益曲線：構想圖的資料版（{r['label']}；LR {r['n'][0]}、LT {r['n'][1]}）", x=0.01, ha="left",
                  fontsize=12, fontweight="bold", color=ps.TEXT)
     fig.tight_layout()
     fig.savefig(FIG / "18_benefit_curve.png")
@@ -293,8 +293,8 @@ def fig_frontier(r: dict) -> None:
 def report(r: dict, s: dict) -> list[str]:
     yr = {12: "1 年", 36: "3 年", 60: "5 年", 96: "8 年", 120: "10 年"}
     md = ["# 效益曲線、policy value 與效用函數規則\n",
-          "課程簡報提出了三個要用資料檢驗的構想：移植效益隨惡性度變化（第 14 頁）、policy value（第 17 頁）、"
-          "以「存活增益 − 器官成本」取代硬門檻（第 16 頁）。這裡用和 `06_lr_vs_lt.py` 相同的族群與加權來做。\n",
+          "研究規劃提出了三個要用資料檢驗的構想：移植效益隨惡性度變化、policy value、"
+          "以「存活增益 − 器官成本」取代硬門檻。這裡用和 `06_lr_vs_lt.py` 相同的族群與加權來做。\n",
           f"- 主分析：{r['label']}，LR {r['n'][0]} 人（死亡 {r['deaths'][0]}）、LT {r['n'][1]} 人（死亡 {r['deaths'][1]}）。",
           f"- 敏感度分析：{s['label']}，LR {s['n'][0]} 人、LT {s['n'][1]} 人（死亡 {s['deaths'][1]}）。",
           "- **移植組很小，以下只能看方向。** 信賴區間來自 bootstrap。\n",
@@ -340,7 +340,7 @@ def report(r: dict, s: dict) -> list[str]:
         md.append(f"| {nm} | {a['exp(coef)']:.2f}（{a['exp(coef) lower 95%']:.2f}–{a['exp(coef) upper 95%']:.2f}） | {a['p']:.2f} | "
                   f"{b['exp(coef)']:.2f}（{b['exp(coef) lower 95%']:.2f}–{b['exp(coef) upper 95%']:.2f}） | {b['p']:.2f} |")
     md += ["\nHR 小於 1 表示該軸越高，移植的相對好處越大。\n",
-           f"簡報第 13 頁的區域（腫瘤惡性度以切除組 M0 分數的中位數 {r['cut']:.1%} 分高低；肝功能以 ALBI 1 級為好）：\n",
+           f"兩軸分出的區域（腫瘤惡性度以切除組 M0 分數的中位數 {r['cut']:.1%} 分高低；肝功能以 ALBI 1 級為好）：\n",
            "| 區域 | LR / LT 人數 | 加權 5 年 OS：LR | LT | 差異（95% CI） | 敏感度分析的差異 |", "|---|---|---|---|---|---|"]
     zm = zone_masks(r["d"], r["cut"])
     for g, m in zm.items():

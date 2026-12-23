@@ -7,7 +7,7 @@
       outputs/seg_train_log.csv
 
 設計
-  - 骨幹：ImageNet 預訓練的 nvidia/mit-b2（與團隊 12-01 會議所用的 SegFormer MiT-B2 相同），解碼頭隨機初始化。
+  - 骨幹：ImageNet 預訓練的 nvidia/mit-b2，解碼頭隨機初始化。
   - 每折固定訓練 EPOCHS 個 epoch，不用測試折挑模型（避免資訊洩漏），訓練完直接預測測試折。
   - 損失：交叉熵（忽略 255）＋ soft Dice。
   - 增強：小角度旋轉、平移、縮放；亮度／對比／gamma（模擬不同窗寬窗位）。不做左右翻轉（肝臟在固定一側）。

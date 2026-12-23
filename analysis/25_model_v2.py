@@ -1,5 +1,5 @@
 """
-25_model_v2.py — 去重複後重新比較 NTR 模型，並和李醫師的舊分數（0–10 分，原切點 4）比較辨識力。
+25_model_v2.py — 去重複後重新比較 NTR 模型，並和臨床醫師的舊分數（0–10 分，原切點 4）比較辨識力。
 
 輸入：data_clean/lr_clean_v2.csv、lt_clean_v2.csv（24_clean_v2.py）
 輸出：outputs/model_v2.md、data_clean/risk_v2_lr.csv、data_clean/risk_v2_lt.csv

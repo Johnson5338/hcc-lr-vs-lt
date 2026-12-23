@@ -82,7 +82,7 @@ requirements.txt
 | `25_model_v2.py` | Candidate NTR models after de-duplication and comparison with the existing score |
 | `26_groups_v2.py` | Risk strata, overlap-weighted LR-versus-LT comparison, interaction tests, sensitivity analyses |
 | `27_revision_report.py` | Assemble the summary report; E-value for unmeasured confounding |
-| `28_course_numbers.py` | Re-run the descriptive analyses on de-duplicated data; calibration, decision curve, covariate balance, treatment-rule values |
+| `28_revised_numbers.py` | Re-run the descriptive analyses on de-duplicated data; calibration, decision curve, covariate balance, treatment-rule values |
 
 Later scripts reuse functions from earlier ones (for example, `25` loads the competing-risk code of `05`),
 so the files are meant to be run in order. Code comments and the generated reports are in Traditional Chinese.
@@ -119,7 +119,7 @@ python -m venv .venv
 Clinical analysis, in order:
 
 ```powershell
-foreach ($s in "01_clean_lr","02_eda_lr","03_baseline_p2","04_clean_lt","05_p2_competing","06_lr_vs_lt","07_decision_rule","08_p1_recurrence","09_p3_p4_proxy","20_doctor_vs_ai","21_model_headroom","22_p2_more","23_benefit_policy","24_clean_v2","25_model_v2","26_groups_v2","27_revision_report","28_course_numbers") { .\.venv\Scripts\python "analysis\$s.py" }
+foreach ($s in "01_clean_lr","02_eda_lr","03_baseline_p2","04_clean_lt","05_p2_competing","06_lr_vs_lt","07_decision_rule","08_p1_recurrence","09_p3_p4_proxy","20_doctor_vs_ai","21_model_headroom","22_p2_more","23_benefit_policy","24_clean_v2","25_model_v2","26_groups_v2","27_revision_report","28_revised_numbers") { .\.venv\Scripts\python "analysis\$s.py" }
 ```
 
 Imaging, which needs an NVIDIA GPU (`requirements.txt` pins the CUDA 12.6 build of PyTorch):

@@ -273,7 +273,7 @@ def main() -> None:
     md.append(head)
     for _, r in tv.iterrows():
         md.append(f"| {r['model']} | " + " | ".join(f"{r[k][0]:.3f} ({r[k][1]:.2f}–{r[k][2]:.2f})" for k in cols) + " |")
-    md.append("\n**和醫師基準比較的設定：** 李醫師的方法也應該在同一個測試集（來源 Y）、同一個結局（NTR）、"
+    md.append("\n**和醫師基準比較的設定：** 臨床醫師的方法也應該在同一個測試集（來源 Y）、同一個結局（NTR）、"
               "同一個時間點（24 或 60 個月）算 AUC，並附 bootstrap CI。只有在這個條件下，82% 和 80% 才能直接比較。\n")
     md.append("時間外校準（整體）：\n\n| 模型 | 預測 2 年 | 觀察 2 年 | 預測 5 年 | 觀察 5 年 |\n|---|---|---|---|---|")
     md += calib_t

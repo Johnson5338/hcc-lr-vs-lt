@@ -13,7 +13,7 @@
 早期 vs 晚期復發（landmark）：
   早期 = 術後 24 個月內復發（24 個月時設限）；
   晚期 = 24 個月時仍存活且未復發者，之後的復發。
-  分別做多變項 cause-specific Cox，檢驗簡報「早期反映腫瘤、晚期反映病肝」的假設。
+  分別做多變項 cause-specific Cox，檢驗「早期反映腫瘤、晚期反映病肝」的假設。
 """
 import sys
 import warnings

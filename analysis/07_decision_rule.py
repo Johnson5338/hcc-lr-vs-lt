@@ -1,7 +1,7 @@
 """
-07_decision_rule.py — 把簡報第 16 頁的決策規則寫成程式，套到切除組與移植組，看建議結果與實際結局。
+07_decision_rule.py — 把研究構想中的決策規則寫成程式，套到切除組與移植組，看建議結果與實際結局。
 
-規則（簡報）：
+規則（原始構想）：
     if P3 > τ:              # 移植後復發機率不可接受
         return LR if P4 < λ else 其他治療
     elif P2 > θ or P4 ≥ λ:  # 切除後可能失去移植機會，或肝功能不足
@@ -12,7 +12,7 @@
 目前資料能做到的版本：
   P2  MT 競爭風險模型的「5 年 NTR 機率」（05_p2_competing.py；切除組用 out-of-fold 預測）
   P3  移植組沒有復發資料 → 用 Metroticket 2.0 標準代替：不符合 = P3 > τ
-      （簡報建議 τ 參考 Metroticket 2.0 的 5 年 HCC 相關存活約 70%）
+      （構想中建議 τ 參考 Metroticket 2.0 的 5 年 HCC 相關存活約 70%）
   P4  沒有切除後肝衰竭的標籤 → 暫用肝功能條件代替：Child-Pugh ≥ 7、ALBI grade 3，或 ICG R15 > 20%
       （移植組沒有 ICG）。這是佔位設定，需要 ISGLS grade B/C 肝衰竭資料才能校準 λ。
   θ   依 decision curve，模型在 θ ≈ 10–23% 時優於「全部移植」與「全部切除」；主設定 θ = 20%，另列 15%、25%。
@@ -91,7 +91,7 @@ def main() -> None:
     rec = f"rec_{int(THETA * 100)}"
 
     md = ["# 決策規則：把 P2、P3、P4 組合成治療建議\n",
-          "規則來自簡報第 16 頁。目前資料只能直接建模 P2，P3 和 P4 先用替代條件（見腳本開頭說明）。\n",
+          "規則來自研究的原始構想。目前資料只能直接建模 P2，P3 和 P4 先用替代條件（見腳本開頭說明）。\n",
           "## 各條件的人數（Milan 內）\n",
           "| 條件 | 切除組 | 移植組 |", "|---|---|---|",
           f"| 不符合 Metroticket 2.0（P3 > τ） | {int((~lr.mt_in).sum())}（{(~lr.mt_in).mean():.0%}） | "
@@ -143,7 +143,7 @@ def main() -> None:
            "- **θ：** 願意用幾個移植去換一次避免的 NTR。θ = 20% 約等於「每 4–5 個移植避免 1 次 NTR」。這需要考慮器官分配的倫理，不是純統計問題。",
            "- **τ：** 目前用 Metroticket 2.0 的標準代替。若能取得移植後復發資料，就能直接建 P3 模型。",
            "- **λ：** 需要切除後肝衰竭（ISGLS grade B/C）的標籤。目前的肝功能條件只是佔位設定。",
-           "- **進階版：** 簡報提到可以用「預期存活增益 − 器官成本」的效用函數取代硬閾值。"
+           "- **進階版：** 原始構想提到可以用「預期存活增益 − 器官成本」的效用函數取代硬閾值。"
            "做這件事需要可靠的 LT 對 LR 個人化效果估計，也就需要更多移植病人。"]
     fig_map(lr, lt)
     out = ROOT / "outputs" / "decision_rule.md"
@@ -152,7 +152,7 @@ def main() -> None:
 
 
 def fig_map(lr: pd.DataFrame, lt: pd.DataFrame) -> None:
-    """簡報第 13 頁的兩軸示意圖，換成真實病人：橫軸 = 惡性度（預測 5 年 NTR），縱軸 = 肝功能（ALBI）。"""
+    """原始構想的兩軸示意圖，換成真實病人：橫軸 = 惡性度（預測 5 年 NTR），縱軸 = 肝功能（ALBI）。"""
     fig, ax = plt.subplots(figsize=(8, 5.4))
     for d, color, name, size, alpha in [(lr, ps.SERIES[0], "切除病人", 10, 0.35), (lt, ps.SERIES[1], "移植病人", 26, 0.9)]:
         ok = d.mt_in
@@ -172,7 +172,7 @@ def fig_map(lr: pd.DataFrame, lt: pd.DataFrame) -> None:
     ax.set_ylim(-4.0, -1.4)
     ax.set_xlabel("惡性度：預測「如果切除」的 5 年不可移植復發機率 (%)")
     ax.set_ylabel("肝功能：ALBI 分數（越高越差）")
-    ax.set_title("簡報的兩軸決策圖，套上真實病人（Milan 內）", loc="left")
+    ax.set_title("兩軸決策圖，套上真實病人（Milan 內）", loc="left")
     handles = [Line2D([], [], marker="o", linestyle="", color=ps.SERIES[0], alpha=0.6, label="切除病人"),
                Line2D([], [], marker="o", linestyle="", color=ps.SERIES[1], label="移植病人"),
                Line2D([], [], marker="o", linestyle="", markerfacecolor="none", markeredgecolor=ps.TEXT_2,

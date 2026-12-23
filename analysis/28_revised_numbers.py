@@ -1,5 +1,5 @@
 """
-28_course_numbers.py — 完整版課程簡報需要的圖與數字，全部改用修訂版資料（去重複的切除組、新移植檔）。
+28_revised_numbers.py — 修訂版資料（去重複的切除組、新移植檔）的圖與數字。
 
   1. 把去重複後的切除組、新移植組放進 revised/，重跑 02（探索性分析）、03（NTR 因子）、08（任何復發）、09（P3、P4 替代分析）。
      輸出在 revised/outputs/，不覆蓋 outputs/ 裡的第一版報告。
@@ -7,7 +7,7 @@
      校準與重新校準、decision curve、風險分組圖、兩組術前條件的平衡、人數流程、決策流程的人數、移植策略的平均存活（policy value）。
 
 輸入：24、25、26 的輸出；影像病人臨床資料 去辨識化.xlsx（09 使用）
-輸出：revised/、outputs/course_numbers.json、outputs/figures/23–25
+輸出：revised/、outputs/revised_numbers.json、outputs/figures/23–25
 """
 import contextlib
 import importlib.util
@@ -305,7 +305,7 @@ def main() -> None:
     decision(m, c, cuts)
     policy(m, cuts)
     two_by_two(m, cuts)
-    (ROOT / "outputs" / "course_numbers.json").write_text(json.dumps(N, ensure_ascii=False, indent=1), encoding="utf-8")
+    (ROOT / "outputs" / "revised_numbers.json").write_text(json.dumps(N, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(N, ensure_ascii=False, indent=1))
 
 
